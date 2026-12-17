@@ -11,6 +11,8 @@ class StoreCatalog:
         self._repo.add(item)
 
     def get(self, code: int) -> InventoryItem:
+        if type(code) is not int or code <= 0:
+            raise ValueError("Код має бути додатним цілим числом")
         return self._repo.get(code)
 
     def restock(self, code: int, units: int) -> None:

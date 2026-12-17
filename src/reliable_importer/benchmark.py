@@ -20,11 +20,11 @@ def consume(path: Path, eager: bool) -> tuple[int, int]:
     return count, units
 
 
-def main() -> None:
+def main(sizes: tuple[int, ...] = (10_000, 100_000, 500_000)) -> None:
     with TemporaryDirectory() as folder:
         path = Path(folder) / "sample.csv"
         print("Записи  Спосіб       Час, с     Пік, МіБ     Одиниці")
-        for n in (10_000, 100_000, 500_000):
+        for n in sizes:
             generate(path, n)
             baseline = consume(path, False)
             for eager in (True, False):

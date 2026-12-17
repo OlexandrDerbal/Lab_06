@@ -67,3 +67,10 @@ def test_bad_header(config_path, csv_path, tmp_path):
     csv_path.write_text("abc,def", encoding="utf-8")
     assert run(config_path) == 1
     assert not (tmp_path / "output/products.json").exists()
+
+
+def test_parent_is_file(tmp_path, csv_path, config_path):
+    obstacle = tmp_path / "output"
+    obstacle.write_text("залишити", encoding="utf-8")
+    assert run(config_path) == 1
+    assert obstacle.read_text(encoding="utf-8") == "залишити"

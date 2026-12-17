@@ -12,3 +12,7 @@ build/
 
 /logs/
 /output/
+
+.coverage*
+coverage.json
+htmlcov/

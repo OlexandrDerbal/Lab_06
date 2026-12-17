@@ -1,63 +1,63 @@
-# Лабораторна робота №5. Обробка помилок, файли та серіалізація
+# Лабораторна робота №6. Автоматизоване тестування Python-програм
 
 Варіант 3 — інтернет-магазин. Дербаль Олександр, ФеП-33.
 
-## Запуск у Windows
-Розпакуйте Lab_05.zip. У папці Lab_05 відкрийте командний рядок cmd.
-Для відтворення перевірок потрібні Python 3.12 та інтернет для встановлення пакетів.
+## Запуск на Windows
+Розпакуйте Lab_06.zip. У папці Lab_06 відкрийте cmd. Потрібен Python 3.12 та
+інтернет для першого встановлення залежностей. Тести виконуються локально.
 
 ```bat
 py -3.12 -m venv .venv
 .venv\Scripts\activate.bat
 python -m pip install -e ".[dev]"
-python -m reliable_importer.main
+python -m pytest -q
 ```
 
-У Linux або macOS перші дві команди замініть на python3.12 -m venv .venv
-та source .venv/bin/activate. Для PyCharm виберіть інтерпретатор .venv,
-назву модуля reliable_importer.main та робочу папку Lab_05.
+Для Linux або macOS перші дві команди замініть на python3.12 -m venv .venv
+і source .venv/bin/activate. У PyCharm виберіть інтерпретатор .venv,
+запускач pytest та робочу папку Lab_06.
 
-## Демонстрація
-1. Запустіть store-import. У data/products.csv є 1000 коректних та 10 хибних записів.
-   У output/products.json потраплять 500 товарів із запасом від 3 одиниць.
-   Відкрийте logs/import.log. Рядок 3 має малий запас, рядок 102 — хибний ID.
-2. Виконайте store-import strict.yaml. Код завершення 1 очікуваний.
-   Перша помилка перериває запуск. Попередній JSON зберігається.
-3. У копії config.yaml у папці проєкту змініть minimum_stock на 0.
-   Передайте назву копії команді store-import. Вийде 1000 позицій.
-   Кожен успішний запуск замінює результат у вказаному файлі.
-4. Попередні приклади доступні в examples. Поточні output та logs
-   створюються автоматично й не відстежуються Git.
+## Команди для захисту
+Кожну команду запускайте окремо з кореня проєкту.
 
-## Дані й конфігурація
-CSV у UTF-8 має поля product_id,name,category,price,quantity в цьому порядку.
-ID додатний, назва непорожня, категорія зі списку YAML. Ціна невід’ємна,
-до 12 цифр перед крапкою й до двох після. У JSON ціну збережено рядком
-із двома десятковими знаками. Кількість невід’ємна ціла. Для ID та
-кількості передбачено до 12 цифр. Кожний рядок обробляється окремо.
-Шляхи відносні до YAML. Поріг включний. Хибний заголовок і структурна
-помилка CSV зупиняють обидва режими. Не задавайте для журналу рівень
-вище WARNING, якщо потрібні попередження про окремі записи.
-
-## Відтворення дослідів
 ```bat
-python -m reliable_importer.benchmark
-python -c "from reliable_importer.experiments import show_causes; show_causes()"
-python -m reliable_importer.experiments
-python -m unittest discover -s tests
+python -m pytest -q -m "not integration"
+python -m pytest -q -m integration
+python -m pytest -v tests/unit/test_products.py
+python -m pytest -v tests/unit/test_dependencies.py::test_pricing_failure
+python -m pytest -v tests/integration/test_pipeline.py::test_pipeline
+python -m pytest -q -k boolean_cannot
+python -m pytest -q --cov=src --cov-branch --cov-report=term-missing --cov-report=html
 python -m mypy src
 ```
 
-Порівняння використовує тимчасові CSV на 10 000, 100 000 і 500 000 записів.
-У досліді зі збоєм другий виклик json.dump навмисно породжує OSError.
-Тести конфігурації та експорту працюють у тимчасових папках.
-Для повторної генерації демонстраційного CSV є команда python -m reliable_importer.dataset.
-Вона перезаписує data/products.csv. Для запуску імпорту цього робити не потрібно.
+Повторний запуск покриття формує htmlcov/index.html. Збережений звіт міститься
+в reports/htmlcov/index.html, початкові показники — у reports/before.json.
+Поріг сукупного покриття 80 % налаштований у pyproject.toml.
+Результат перевірки на Python 3.12.16, pytest 9.2.0, pytest-cov 7.1.0,
+coverage 7.18.0 та pytest-asyncio 1.5.0 — 132 успішні випадки, 0 помилок.
+
+## Досліди
+```bat
+python -m pytest -q experiments/test_examples.py
+python experiments/probes.py
+```
+
+Перший запуск демонструє два тести знижки. Другий створює окремі тимчасові
+файли з навмисною помилкою та нестабільним тестом. У його виведенні очікуються
+failed. У робочому наборі tests цих дослідів немає. Кількість випадкових
+відмов змінюється. Результати зафіксованого запуску є в reports/probes.txt.
+Для перевірки ізоляції тричі запустіть test_pipeline вказаною вище командою.
+У тесті перед записом перевіряється відсутність файла.
 
 ## Структура
-У src/reliable_importer розміщено конфігурацію, винятки, читання,
-валідацію, журнал, обробку та експорт. Модель і перетворення товарів
-імпортуються з domain_app попередньої роботи. Пакети попередніх робіт
-залишено для сумісності, data/input.csv належить до ЛР №3.
-Для перегляду комітів ЛР №5 виконайте git log --oneline 3090544..HEAD.
-Адреса origin — https://github.com/OlexandrDerbal/Lab_05.git.
+- tests/conftest.py — спільні фікстури. tests/unit — каталог, ціни, зовнішні
+  залежності та конфігурація. tests/integration — імпорт, експорт, команди.
+- Тести попередніх робіт у корені tests також запускаються через pytest.
+- src/domain_app — склад, кошик, знижки та асинхронний постачальник.
+- src/reliable_importer — CSV, YAML і JSON. Змінна STORE_MIN_STOCK має
+  пріоритет над minimum_stock. Перед кожним тестом її ізольовано.
+- src/online_store, src/stream_processor — меню та обробка потоків.
+
+Для огляду історії ЛР №6 виконайте git log --oneline 72d623b..HEAD.
+Репозиторій origin — https://github.com/OlexandrDerbal/Lab_06.git.

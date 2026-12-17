@@ -1,3 +1,4 @@
+import pytest
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
@@ -60,6 +61,7 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(ops.categories([]), set())
         self.assertEqual(ops.make_index([]), {})
 
+    @pytest.mark.integration
     def test_menu(self) -> None:
         commands = ["1", "Миша", "USB", "10,50", "2", "8", "7", "0"]
         out = StringIO()

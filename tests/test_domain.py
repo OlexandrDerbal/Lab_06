@@ -1,3 +1,4 @@
+import pytest
 import unittest
 from decimal import Decimal
 
@@ -95,3 +96,5 @@ class DomainTests(unittest.TestCase):
         for processor in (custom, CsvProcessor()):
             with self.assertRaises(ValueError):
                 processor.process("Миша,-1")
+
+pytestmark = pytest.mark.integration

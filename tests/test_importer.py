@@ -1,3 +1,4 @@
+import pytest
 import io
 import json
 import unittest
@@ -92,3 +93,5 @@ class ImportTests(unittest.TestCase):
                             encoding="utf-8")
         self.assertIn("коректних 1, помилок 1", self.execute(0))
         self.assertIn("Миша, USB", self.target.read_text(encoding="utf-8"))
+
+pytestmark = pytest.mark.integration

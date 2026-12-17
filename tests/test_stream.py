@@ -1,3 +1,4 @@
+import pytest
 import unittest
 from decimal import Decimal
 from pathlib import Path
@@ -86,3 +87,5 @@ class StreamTests(unittest.TestCase):
         lazy = run(self.path, False)
         self.assertEqual(eager[:2], lazy[:2])
         self.assertEqual(lazy[1], Stats(1000, 0, 2))
+
+pytestmark = pytest.mark.integration

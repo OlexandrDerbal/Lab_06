@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,12 @@ def validate_config(raw: object, path: Path) -> Config:
     p = section(data["processing"], "minimum_stock skip_invalid categories",
                 "processing")
     stock, skip = p["minimum_stock"], p["skip_invalid"]
+    override = os.getenv("STORE_MIN_STOCK")
+    if override is not None:
+        try:
+            stock = int(override)
+        except ValueError as error:
+            raise ConfigError("STORE_MIN_STOCK: потрібне ціле число") from error
     if type(stock) is not int or stock < 0:
         raise ConfigError("minimum_stock: потрібне ціле число від нуля")
     if type(skip) is not bool:

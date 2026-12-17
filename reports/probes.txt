@@ -9,3 +9,4 @@ two or third 2 passed, 62 deselected in 0.03s
   Рядки 7 / 8 | Гілки 4 / 4
 strong 1 passed, 63 deselected in 0.03s
 random_bad 13 failed, 17 passed, 34 deselected in 0.09s
+fixed 30 passed, 34 deselected in 0.07s
